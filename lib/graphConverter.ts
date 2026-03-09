@@ -28,6 +28,7 @@ export function schemaToGraph(schema: Schema): Graph {
         id: edgeId,
         source: rel.fromTable,
         target: rel.toTable,
+        type: "smoothstep",
         label: rel.fromColumn,
         data: {
           fromColumn: rel.fromColumn,

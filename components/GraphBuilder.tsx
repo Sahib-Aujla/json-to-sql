@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
 import {
   ReactFlow,
   Background,
   Controls,
   MiniMap,
+  Handle,
+  Position,
   type Node,
   type Edge,
   type OnConnect,
@@ -16,11 +17,12 @@ import {
 import "@xyflow/react/dist/style.css";
 
 const tableNodeStyles =
-  "rounded-lg border-2 border-slate-600 bg-slate-800 px-3 py-2 shadow-lg min-w-[160px]";
+  "rounded-lg border-2 border-slate-600 bg-slate-800 px-3 py-2 shadow-lg min-w-[160px] relative";
 
 function TableNode({ data }: { data: { label: string; columns: string[] } }) {
   return (
     <div className={tableNodeStyles}>
+      <Handle type="target" position={Position.Left} className="!w-2 !h-2 !bg-slate-400 !border-slate-600" />
       <div className="font-semibold text-amber-400 border-b border-slate-600 pb-1 mb-1">
         {data.label}
       </div>
@@ -31,6 +33,7 @@ function TableNode({ data }: { data: { label: string; columns: string[] } }) {
           </li>
         ))}
       </ul>
+      <Handle type="source" position={Position.Right} className="!w-2 !h-2 !bg-slate-400 !border-slate-600" />
     </div>
   );
 }
@@ -61,12 +64,13 @@ export default function GraphBuilder({
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         nodeTypes={nodeTypes}
+        defaultEdgeOptions={{ type: "smoothstep" }}
         fitView
         className="rounded-lg"
       >
         <Background />
         <Controls style={{ color: "black" }}/>
-        <MiniMap style={{ color: "black" }} />
+        <MiniMap />
       </ReactFlow>
     </div>
   );

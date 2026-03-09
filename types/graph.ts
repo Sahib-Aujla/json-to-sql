@@ -14,6 +14,7 @@ export type GraphEdge = {
   id: string;
   source: string;
   target: string;
+  type?: string;
   label?: string;
   data?: {
     fromColumn: string;

@@ -43,14 +43,16 @@ function walk(
       const childName = path[path.length - 1] || "item";
       const childPlural = pluralize(sanitizeTableName(childName));
       walk(first, childName, tables, links, [...path, childName]);
-      const parentIdKey = name.slice(0, -1) + "_id";
-      links.push({
-        parentTable: plural,
-        childTable: childPlural,
-        childKey: parentIdKey,
-        parentKey: "id",
-        relationType: "one-to-many",
-      });
+      if (plural !== childPlural) {
+        const parentIdKey = name.slice(0, -1) + "_id";
+        links.push({
+          parentTable: plural,
+          childTable: childPlural,
+          childKey: parentIdKey,
+          parentKey: "id",
+          relationType: "one-to-many",
+        });
+      }
     }
     return;
   }
@@ -124,7 +126,12 @@ export function buildSchema(parsed: unknown): Schema {
     if (singleKey) {
       walk((parsed as Record<string, unknown>)[keys[0]], keys[0], tables, links, [keys[0]]);
     } else {
-      walk(parsed, "root", tables, links, ["root"]);
+      for (const key of keys) {
+        const val = (parsed as Record<string, unknown>)[key];
+        if (val !== null && typeof val === "object") {
+          walk(val, key, tables, links, [key]);
+        }
+      }
     }
   }
 
